@@ -22,14 +22,14 @@ jobs:
     steps:
 
     - name: checkout
-      if: inputs[matrix.target] == false
+      if: inputs[matrix.target] == true
       uses: actions/checkout@v6
       with:
         ref: 'openwrt-24.10-6.6'
         path: ${{ env.REPO_DIR }}
 
     - name: update pkg
-      if: inputs[matrix.target] == false
+      if: inputs[matrix.target] == true
       run: |
         sudo apt update -y
         sudo apt full-upgrade -y
@@ -43,7 +43,7 @@ jobs:
           upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
 
     - name: build
-      if: inputs[matrix.target] == false
+      if: inputs[matrix.target] == true
       run: |
         cd ${{ env.REPO_DIR }}
         ./scripts/feeds update -a
@@ -55,10 +55,11 @@ jobs:
         make -j$(nproc)
 
     - name: list files
+      if: inputs[matrix.target] == true
       run: ls -R
 
     - name: Archive production artifacts
-      if: inputs[matrix.target] == false
+      if: inputs[matrix.target] == true
       uses: actions/upload-artifact@v4
       with:
         name: ${{ matrix.target }}
