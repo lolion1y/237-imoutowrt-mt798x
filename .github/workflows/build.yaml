@@ -67,4 +67,5 @@ jobs:
         [[ "${{ matrix.target }}" == "mt7981-ax3000" ]] && cp -f defconfig/mt7981-ax3000.config .config
         # MT7986
         [[ "${{ matrix.target }}" == "mt7986-ax6000" ]] && cp -f defconfig/mt7986-ax6000.config .config
-        make
+        make defconfig
+        make -j$(nproc)
