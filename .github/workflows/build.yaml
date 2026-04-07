@@ -63,9 +63,9 @@ jobs:
       if: inputs[matrix.target] == true
       run: |
         cd ${{ env.REPO_DIR }}
-        for file in ./*/*/*bl2.bin; do
+        for file in ./bin/targets/*/*/*bl2.bin; do
           base=$(basename "$file")
-          mv "$file" "./*/*/${{ matrix.target }}-$base"
+          mv "$file" "./bin/targets/*/*/${{ matrix.target }}-$base"
         done
 
     - name: Archive production artifacts
