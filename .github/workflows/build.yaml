@@ -82,6 +82,10 @@ jobs:
         run: |
           cd releases
           mkdir -p bin
+          for file in ./*/*/*bl2.bin; do
+            base=$(basename "$file")
+            mv "$file" "./*/*/${{ matrix.target }}-$base"
+          done
           mv ./*/*/*.bin ./bin
 
       - name: sha256sums
