@@ -1,5 +1,8 @@
 name: build
 on:
+  push:
+    paths:
+      - '.github/workflows/*'
   workflow_dispatch:
     inputs:
       mt7986-ax6000:
@@ -8,7 +11,9 @@ on:
       mt7981-ax3000:
         default: true
         type: boolean
-
+      patch:
+        default: true
+        type: boolean
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,6 +33,13 @@ jobs:
         ref: 'openwrt-24.10-6.6'
         path: ${{ env.REPO_DIR }}
 
+    - name: checkout patch
+      if: inputs.patch == true
+      uses: actions/checkout@v6
+      with:
+        ref: 'patch'
+        path: patchfiles
+
     - name: update pkg
       if: inputs[matrix.target] == true
       run: |
@@ -42,18 +54,32 @@ jobs:
           python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs \
           upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
 
-    - name: build
+    - name: feeds
       if: inputs[matrix.target] == true
+      working-directory: ${{ env.REPO_DIR }}
       run: |
-        cd ${{ env.REPO_DIR }}
         ./scripts/feeds update -a
         ./scripts/feeds install -a
+
+    - name: cp config
+      if: inputs[matrix.target] == true
+      working-directory: ${{ env.REPO_DIR }}
+      run: |
         # MT7981 & MT7986
         cp -f defconfig/"${{ matrix.target }}".config .config
 
+    - name: patch config
+      if: inputs[matrix.target] == true && inputs.patch == true
+      working-directory: ${{ env.REPO_DIR }}
+      run: |
+        git apply -v ../patchfiles/*.patch
+
+    - name: make
+      if: inputs[matrix.target] == true
+      working-directory: ${{ env.REPO_DIR }}
+      run: |
         make defconfig
-        #make -j$(nproc)
-        make V=s
+        make -j$(nproc) V=s
 
     - name: list files
       if: inputs[matrix.target] == true
@@ -61,11 +87,12 @@ jobs:
 
     - name: rename bl2
       if: inputs[matrix.target] == true
+      working-directory: ${{ env.REPO_DIR }}
       run: |
-        cd ${{ env.REPO_DIR }}
         for file in ./bin/targets/*/*/*bl2.bin; do
+          dir=$(dirname "$file")
           base=$(basename "$file")
-          mv "$file" "./bin/targets/*/*/${{ matrix.target }}-$base"
+          mv "$file" "$dir/${{ matrix.target }}-$base"
         done
 
     - name: Archive production artifacts
