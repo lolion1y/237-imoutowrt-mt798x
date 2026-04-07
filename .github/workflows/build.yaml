@@ -63,7 +63,9 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: ${{ matrix.target }}
-        path: ${{ env.REPO_DIR }}/bin/targets/*/*
+        path: |
+          ${{ env.REPO_DIR }}/bin/targets/*/*
+          !${{ env.REPO_DIR }}/bin/targets/*/*/packages
 
   release:
     needs: [build]
@@ -75,6 +77,16 @@ jobs:
         with:
           path: releases
           merge-multiple: true
+
+      - name: mv files
+        run: |
+          cd releases
+          mkdir -p bin
+          mv ./*/*/*.bin ./bin
+
+      - name: sha256sums
+        run: |
+          grep "\.bin$" ./releases/*/*/sha256sums
 
       - name: list files
         run: ls -R
@@ -97,5 +109,5 @@ jobs:
         with:
           tag_name: latest
           name: ${{ env.DATE }}
-          files: releases/*
+          files: releases/bin/*
           body_path: body.txt
