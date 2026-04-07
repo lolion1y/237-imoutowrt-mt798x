@@ -79,7 +79,8 @@ jobs:
       working-directory: ${{ env.REPO_DIR }}
       run: |
         make defconfig
-        make -j$(nproc) V=s
+        make download -j$(nproc)
+        make -j$(nproc)
 
     - name: list files
       if: inputs[matrix.target] == true
