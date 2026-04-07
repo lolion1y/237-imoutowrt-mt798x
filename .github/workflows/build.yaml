@@ -63,7 +63,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: ${{ matrix.target }}
-        path: ${{ env.REPO_DIR }}/bin/targets/*/*/*
+        path: ${{ env.REPO_DIR }}/bin/targets/*/*
 
   release:
     needs: [build]
@@ -96,6 +96,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: ${DATE}
+          name: ${{ env.DATE }}
           files: releases/*
           body_path: body.txt
