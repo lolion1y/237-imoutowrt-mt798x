@@ -80,7 +80,7 @@ jobs:
       run: |
         make defconfig
         make download -j$(nproc)
-        make -j$(nproc)
+        make -j$(nproc) || make -j1 || make -j1 V=s
 
     - name: list files
       if: inputs[matrix.target] == true
@@ -96,7 +96,7 @@ jobs:
           mv "$file" "$dir/${{ matrix.target }}-$base"
         done
 
-    - name: Archive production artifacts
+    - name: upload artifacts
       if: inputs[matrix.target] == true
       uses: actions/upload-artifact@v4
       with:
