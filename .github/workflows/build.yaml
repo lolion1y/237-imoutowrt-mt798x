@@ -67,21 +67,33 @@ jobs:
       run: |
         # MT7981 & MT7986
         cp -f defconfig/"${{ matrix.target }}".config .config
+        cat .config
 
     - name: patch config
       if: inputs[matrix.target] == true && inputs.patch == true
       working-directory: ${{ env.REPO_DIR }}
       run: |
         git apply -v ../patchfiles/*.patch
+        cat .config
+
+    - name: make conf
+      if: inputs[matrix.target] == true
+      working-directory: ${{ env.REPO_DIR }}
+      run: |
+        make defconfig
+        cat .config
+
+    - name: make download
+      if: inputs[matrix.target] == true
+      working-directory: ${{ env.REPO_DIR }}
+      run: |
+        make download -j$(nproc)
 
     - name: make
       if: inputs[matrix.target] == true
       working-directory: ${{ env.REPO_DIR }}
       run: |
-        make defconfig
-        make download -j$(nproc)
-        make -j1 V=s
-        #make -j$(nproc) || make -j1 || make -j1 V=s
+        make -j$(nproc) || make -j1 || make -j1 V=s
 
     - name: list files
       if: inputs[matrix.target] == true
@@ -119,7 +131,7 @@ jobs:
 
       - name: mv files
         run: |
-          cd releases
+         cd releases
           mkdir -p bin
           mv ./*/*/*.bin ./bin
 
