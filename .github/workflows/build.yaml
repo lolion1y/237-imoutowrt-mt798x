@@ -1,8 +1,5 @@
 name: build
 on:
-  push:
-    paths:
-      - '.github/workflows/*'
   workflow_dispatch:
     inputs:
       mt7986-ax6000:
@@ -30,15 +27,15 @@ jobs:
       if: inputs[matrix.target] == true
       uses: actions/checkout@v6
       with:
-        ref: 'openwrt-24.10-6.6'
-        path: ${{ env.REPO_DIR }}
+        path: imouto
 
-    - name: checkout patch
-      if: inputs.patch == true
+    - name: checkout up
+      if: inputs[matrix.target] == true
       uses: actions/checkout@v6
       with:
-        ref: 'patch'
-        path: patchfiles
+        repository: 'padavanonly/immortalwrt-mt798x-6.6'
+        ref: 'openwrt-24.10-6.6'
+        path: ${{ env.REPO_DIR }}
 
     - name: update pkg
       if: inputs[matrix.target] == true
@@ -61,19 +58,19 @@ jobs:
         ./scripts/feeds update -a
         ./scripts/feeds install -a
 
+    - name: patch config
+      if: inputs[matrix.target] == true && inputs.patch == true
+      working-directory: ${{ env.REPO_DIR }}
+      run: |
+        git apply -v "${GITHUB_WORKSPACE}/imouto/patch/${{ matrix.target }}-*.patch"
+        cat .config
+
     - name: cp config
       if: inputs[matrix.target] == true
       working-directory: ${{ env.REPO_DIR }}
       run: |
         # MT7981 & MT7986
-        cp -f defconfig/"${{ matrix.target }}".config .config
-        cat .config
-
-    - name: patch config
-      if: inputs[matrix.target] == true && inputs.patch == true
-      working-directory: ${{ env.REPO_DIR }}
-      run: |
-        git apply -v ../patchfiles/*.patch
+        cp -f "defconfig/${{ matrix.target }}.config" .config
         cat .config
 
     - name: make conf
@@ -93,7 +90,7 @@ jobs:
       if: inputs[matrix.target] == true
       working-directory: ${{ env.REPO_DIR }}
       run: |
-        make -j$(nproc) || make -j1 || make -j1 V=s
+        make -j$(nproc) || make -j1 V=s
 
     - name: list files
       if: inputs[matrix.target] == true
@@ -131,7 +128,7 @@ jobs:
 
       - name: mv files
         run: |
-         cd releases
+          cd releases
           mkdir -p bin
           mv ./*/*/*.bin ./bin
 
